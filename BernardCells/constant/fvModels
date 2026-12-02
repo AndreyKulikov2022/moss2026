@@ -5,7 +5,7 @@ FoamFile
     object      fvModels;
 }
 
-// Density in the transport equations stays constant. Only this force uses T.
+// Density in the transport equations stays constant. Buoyancy uses T.
 thermalBuoyancy
 {
     type            coded;
@@ -27,5 +27,37 @@ thermalBuoyancy
         const dimensionedScalar Tref("Tref", dimTemperature, 300);
 
         eqn += -rho*beta*(T - Tref)*g;
+    #};
+}
+
+// Recover temperature advection-diffusion from fluid's internal-energy
+// equation on this stationary mesh. Use the same discrete terms as fluid.
+temperatureEquationCorrection
+{
+    type            coded;
+    libs            ("libfvModels.so");
+    cellZone        all;
+    field           e;
+
+    codeInclude
+    #{
+        #include "fvMesh.H"
+        #include "fvcDdt.H"
+        #include "fvcDiv.H"
+        #include "uniformDimensionedFields.H"
+    #};
+
+    codeAddRhoSup
+    #{
+        const auto& K = mesh().lookupObject<volScalarField>("K");
+        const auto& p = mesh().lookupObject<volScalarField>("p");
+        const auto& phi = mesh().lookupObject<surfaceScalarField>("phi");
+        const auto& U = mesh().lookupObject<volVectorField>("U");
+        const auto& g = mesh().lookupObject<uniformDimensionedVectorField>("g");
+
+        // The kinetic and pressure terms are on the left of fluid's equation.
+        // Gravity power is already on its right.
+        eqn += fvc::ddt(rho, K) + fvc::div(phi, K)
+             + fvc::div(phi, p/rho) - rho*(U & g);
     #};
 }
