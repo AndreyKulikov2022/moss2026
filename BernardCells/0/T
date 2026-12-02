@@ -18,21 +18,17 @@ dimensions      [temperature];
 
 internalField   uniform 300;
 
+// The fluid module still reads T for thermodynamic initialization. Tb evolves.
 boundaryField
 {
-    floor
+    "(floor|ceiling)"
     {
         type            fixedValue;
-        value           uniform 301;
-    }
-    ceiling
-    {
-        type            fixedValue;
-        value           uniform 300;
+        value           $internalField;
     }
     sideWalls
     {
-        type            zeroGradient;
+        type            symmetry;
     }
 
     #includeEtc "caseDicts/setConstraintTypes"

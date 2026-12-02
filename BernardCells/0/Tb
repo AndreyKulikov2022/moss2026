@@ -1,0 +1,117 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  14
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       volScalarField;
+    location    "0";
+    object      Tb;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [temperature];
+
+// PawEMM starts from the linear vertical blend of the two plate profiles.
+internalField #codeStream
+{
+    codeInclude
+    #{
+        #include "fvMesh.H"
+        #include "volFields.H"
+    #};
+    codeOptions
+    #{
+        -I$(LIB_SRC)/finiteVolume/lnInclude
+    #};
+    codeLibs
+    #{
+        -lfiniteVolume
+    #};
+    code
+    #{
+        const auto& mesh = refCast<const fvMesh>
+        (
+            static_cast<const IOdictionary&>(dict).db()
+        );
+        const vectorField& centres = mesh.C();
+        scalarField temperature(centres.size());
+        const scalar pi = 3.14159265358979323846;
+        const scalar cosineMean = 252.0/1024.0;
+
+        forAll(centres, cellI)
+        {
+            const scalar x = centres[cellI].x();
+            const scalar y = centres[cellI].y();
+            const scalar bottom =
+                1.0 + 1.5*(pow(cos(0.5*pi*(x - 1.0)), 10) - cosineMean);
+            const scalar top =
+                -1.5*(pow(cos(0.5*pi*x), 10) - cosineMean);
+            temperature[cellI] = 300.0 + (1.0 - y)*bottom + y*top;
+        }
+
+        writeEntry(os, "", temperature);
+    #};
+};
+
+boundaryField
+{
+    floor
+    {
+        type            codedFixedValue;
+        name            pawemmCosinePowerFloor;
+        value           uniform 300;
+        code
+        #{
+            const vectorField& faceCentres = patch().Cf();
+            scalarField profile(faceCentres.size());
+            const scalar pi = 3.14159265358979323846;
+            const scalar cosineMean = 252.0/1024.0;
+
+            forAll(faceCentres, faceI)
+            {
+                const scalar x = faceCentres[faceI].x();
+                const scalar cosinePower = pow(cos(0.5*pi*(x - 1.0)), 10);
+                const scalar theta = 1.0 + 1.5*(cosinePower - cosineMean);
+                profile[faceI] = 300.0 + theta;
+            }
+
+            operator==(profile);
+        #};
+    }
+    ceiling
+    {
+        type            codedFixedValue;
+        name            pawemmCosinePowerCeiling;
+        value           uniform 300;
+        code
+        #{
+            const vectorField& faceCentres = patch().Cf();
+            scalarField profile(faceCentres.size());
+            const scalar pi = 3.14159265358979323846;
+            const scalar cosineMean = 252.0/1024.0;
+
+            forAll(faceCentres, faceI)
+            {
+                const scalar x = faceCentres[faceI].x();
+                const scalar cosinePower = pow(cos(0.5*pi*x), 10);
+                const scalar theta = -1.5*(cosinePower - cosineMean);
+                profile[faceI] = 300.0 + theta;
+            }
+
+            operator==(profile);
+        #};
+    }
+    sideWalls
+    {
+        type            symmetry;
+    }
+
+    #includeEtc "caseDicts/setConstraintTypes"
+}
+
+// ************************************************************************* //

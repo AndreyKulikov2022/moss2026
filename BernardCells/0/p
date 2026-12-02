@@ -20,13 +20,31 @@ internalField   uniform 0;
 
 boundaryField
 {
-    wall
+    floor
     {
         type            calculated;
         value           $internalField;
     }
 
+    ceiling
+    {
+        type            calculated;
+        value           $internalField;
+    }
+
+    sideWalls
+    {
+        type            symmetry;
+    }
+
     #includeEtc "caseDicts/setConstraintTypes"
+
+    flowSeams
+    {
+        patchType       cyclic;
+        type            calculated;
+        value           $internalField;
+    }
 }
 
 // ************************************************************************* //

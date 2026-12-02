@@ -20,7 +20,7 @@ thermoType
     mixture         pureMixture;
     transport       const;
     thermo          eConst;
-    equationOfState Boussinesq;
+    equationOfState rhoConst;
     specie          specie;
     energy          sensibleInternalEnergy;
 }
@@ -33,9 +33,7 @@ mixture
     }
     equationOfState
     {
-        rho0            1;
-        T0              300;
-        beta            1e-03;
+        rho             1;
     }
     thermodynamics
     {

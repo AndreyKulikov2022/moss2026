@@ -16,16 +16,30 @@ FoamFile
 
 dimensions      [velocity];
 
-internalField   uniform (1e-4 0 0);
+internalField   uniform (0 0 0);
 
 boundaryField
 {
-    wall
+    floor
     {
         type            noSlip;
     }
+    ceiling
+    {
+        type            noSlip;
+    }
+    sideWalls
+    {
+        type            symmetry;
+    }
 
     #includeEtc "caseDicts/setConstraintTypes"
+
+    flowSeams
+    {
+        patchType       cyclic;
+        type            slip;
+    }
 }
 
 // ************************************************************************* //

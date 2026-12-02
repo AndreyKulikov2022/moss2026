@@ -16,7 +16,7 @@ FoamFile
 
 ddtSchemes
 {
-    default         Euler;
+    default         steadyState;
 }
 
 gradSchemes
@@ -29,14 +29,11 @@ divSchemes
     default             none;
 
     div(phi,U)          Gauss linearUpwind grad(U);
-    div(phi,e)          Gauss limitedLinear 1;
+    div(phi,Tb)         Gauss limitedLinear 1;
 
     turbulence          Gauss limitedLinear 1;
     div(phi,k)          $turbulence;
     div(phi,epsilon)    $turbulence;
-
-    div(phi,(p|rho))    Gauss limitedLinear 1;
-    div(phi,K)          Gauss linear;
 
     div(((rho*nuEff)*dev2(T(grad(U))))) Gauss linear;
 }

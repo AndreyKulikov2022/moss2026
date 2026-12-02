@@ -23,10 +23,10 @@ solvers
 
     p_rgh
     {
-        solver          GAMG;
-        smoother        DIC;
+        solver          PCG;
+        preconditioner  DIC;
         tolerance       1e-8;
-        relTol          0.01;
+        relTol          0;
     }
 
     p_rghFinal
@@ -35,7 +35,7 @@ solvers
         relTol          0;
     }
 
-    "(U|e|k|epsilon)"
+    "(U|Tb|k|epsilon)"
     {
         solver          PBiCGStab;
         preconditioner  DILU;
@@ -43,7 +43,7 @@ solvers
         relTol          0.01;
     }
 
-    "(U|e|k|epsilon)Final"
+    "(U|Tb|k|epsilon)Final"
     {
         $U;
         relTol          0;
@@ -53,19 +53,27 @@ solvers
 
 PIMPLE
 {
-    momentumPredictor no;
+    thermophysics     no;
+    momentumPredictor yes;
     nNonOrthogonalCorrectors 0;
-    nCorrectors       2;
+    nCorrectors       1;
 
+    // The slip seams isolate the velocity compartments. Pressure on each
+    // compartment is defined up to a constant, with a reference in the first.
     pRefCell          0;
     pRefValue         0;
 }
 
 relaxationFactors
 {
+    fields
+    {
+        p_rgh           0.4;
+    }
     equations
     {
-        ".*"   1.0;
+        U               0.5;
+        Tb              0.8;
     }
 }
 
