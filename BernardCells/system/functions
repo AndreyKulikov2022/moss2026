@@ -14,9 +14,7 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-// Pr = 1 and nu = mu/rho = 0.001 m2/s.
-#includeFunc scalarTransport(Tb, diffusivity=constant, D=0.001)
-#includeFunc residuals(p_rgh, U, Tb)
+#includeFunc residuals(p_rgh, U, e)
 #includeFunc streamlinesLine(name=streamlines, start=(0 0.5 0), end=(4 0.5 0), nPoints=24, U)
 
 // ************************************************************************* //

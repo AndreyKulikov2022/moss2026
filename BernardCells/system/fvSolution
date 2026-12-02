@@ -25,7 +25,7 @@ solvers
     {
         solver          PCG;
         preconditioner  DIC;
-        tolerance       1e-8;
+        tolerance       1e-11;
         relTol          0;
     }
 
@@ -35,15 +35,15 @@ solvers
         relTol          0;
     }
 
-    "(U|Tb|k|epsilon)"
+    "(U|e|k|epsilon)"
     {
         solver          PBiCGStab;
         preconditioner  DILU;
-        tolerance       1e-8;
-        relTol          0.01;
+        tolerance       1e-11;
+        relTol          0;
     }
 
-    "(U|Tb|k|epsilon)Final"
+    "(U|e|k|epsilon)Final"
     {
         $U;
         relTol          0;
@@ -53,7 +53,7 @@ solvers
 
 PIMPLE
 {
-    thermophysics     no;
+    thermophysics     yes;
     momentumPredictor yes;
     nNonOrthogonalCorrectors 0;
     nCorrectors       1;
@@ -73,7 +73,7 @@ relaxationFactors
     equations
     {
         U               0.5;
-        Tb              0.8;
+        e               0.8;
     }
 }
 

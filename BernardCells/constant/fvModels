@@ -5,7 +5,7 @@ FoamFile
     object      fvModels;
 }
 
-// Density in the transport equations stays constant. Only this force uses Tb.
+// Density in the transport equations stays constant. Only this force uses T.
 thermalBuoyancy
 {
     type            coded;
@@ -21,11 +21,11 @@ thermalBuoyancy
 
     codeAddRhoSup
     #{
-        const auto& Tb = mesh().lookupObject<volScalarField>("Tb");
+        const auto& T = mesh().lookupObject<volScalarField>("T");
         const auto& g = mesh().lookupObject<uniformDimensionedVectorField>("g");
         const dimensionedScalar beta("beta", dimless/dimTemperature, 1e-3);
         const dimensionedScalar Tref("Tref", dimTemperature, 300);
 
-        eqn += -rho*beta*(Tb - Tref)*g;
+        eqn += -rho*beta*(T - Tref)*g;
     #};
 }

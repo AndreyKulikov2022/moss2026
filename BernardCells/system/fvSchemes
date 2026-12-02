@@ -29,7 +29,9 @@ divSchemes
     default             none;
 
     div(phi,U)          Gauss linearUpwind grad(U);
-    div(phi,Tb)         Gauss limitedLinear 1;
+    div(phi,e)          Gauss limitedLinear 1;
+    div(phi,(p|rho))    Gauss limitedLinear 1;
+    div(phi,K)          Gauss linear;
 
     turbulence          Gauss limitedLinear 1;
     div(phi,k)          $turbulence;
