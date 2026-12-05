@@ -9,12 +9,43 @@ FoamFile
 {
     format      ascii;
     class       dictionary;
-    location    "system";
-    object      functions;
+    location    "constant";
+    object      physicalProperties;
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-#includeFunc residuals(p_rgh, U, e)
-#includeFunc streamlinesLine(name=streamlines, start=(0 0.5 0), end=(2 0.5 0), nPoints=24, U)
+thermoType
+{
+    type            heRhoThermo;
+    mixture         pureMixture;
+    transport       const;
+    thermo          eConst;
+    equationOfState rhoConst;
+    specie          specie;
+    energy          sensibleInternalEnergy;
+}
+
+mixture
+{
+    specie
+    {
+        molWeight       18;
+    }
+    equationOfState
+    {
+        rho             1;
+    }
+    thermodynamics
+    {
+        Cv              712;
+        hf              0;
+    }
+    transport
+    {
+        mu              1e-03;
+        Pr              1;
+    }
+}
+
 
 // ************************************************************************* //

@@ -1,0 +1,23 @@
+#!/bin/sh
+set -e
+cd "${0%/*}" || exit 1    # Run from this directory
+
+# Source tutorial run functions
+. "$WM_PROJECT_DIR/bin/tools/RunFunctions"
+
+touch bernard.foam
+
+runApplication blockMesh
+
+# Optional warm start for larger meshes. Use a separate case copy since
+# mapFields overwrites the initial fields in 0. Leave commented to start from rest.
+# source_case=/absolute/path/to/reconstructed/coarse-case
+# source_time=29529
+# runApplication mapFields -consistent -sourceTime "$source_time" \
+#     -mapMethod cellPointInterpolate -noFunctionObjects "$source_case"
+
+runApplication decomposePar
+runParallel foamRun
+runApplication reconstructPar -latestTime
+
+#------------------------------------------------------------------------------

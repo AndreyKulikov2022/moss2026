@@ -1,0 +1,44 @@
+codeInclude
+#{
+    #include "volFields.H"
+#};
+
+codeOptions
+#{
+    -I$(LIB_SRC)/finiteVolume/lnInclude
+#};
+
+codeLibs
+#{
+    -lfiniteVolume
+#};
+
+code
+#{
+    const auto& fieldDict = static_cast<const IOdictionary&>(dict);
+    const auto& mesh = refCast<const fvMesh>(fieldDict.db());
+    const auto& centers = mesh.C().primitiveField();
+
+    // Evaluate the initial profiles at the actual mesh cell centres.
+    if (dict.found("initialVectorProfile"))
+    {
+        const List<vector> coefficients(dict.lookup("initialVectorProfile"));
+        vectorField values(mesh.nCells());
+        forAll(values, celli)
+        {
+            values[celli] = coefficients[0] + centers[celli].y()*coefficients[1];
+        }
+        writeEntry(os, "", values);
+    }
+    else
+    {
+        const List<scalar> coefficients(dict.lookup("initialScalarProfile"));
+        scalarField values(mesh.nCells());
+        forAll(values, celli)
+        {
+            const scalar y = centers[celli].y();
+            values[celli] = coefficients[0] + y*(coefficients[1] + y*coefficients[2]);
+        }
+        writeEntry(os, "", values);
+    }
+#};

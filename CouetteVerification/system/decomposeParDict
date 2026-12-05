@@ -1,0 +1,15 @@
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      decomposeParDict;
+}
+
+numberOfSubdomains 4;
+method          simple;
+
+simpleCoeffs
+{
+    n           (1 4 1);
+}
