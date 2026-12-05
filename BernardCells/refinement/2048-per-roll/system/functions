@@ -8,26 +8,12 @@
 FoamFile
 {
     format      ascii;
-    class       volScalarField;
-    location    "0";
-    object      k;
+    class       dictionary;
+    location    "system";
+    object      functions;
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-dimensions      [turbulentKineticEnergy];
-
-internalField   uniform 1e-5;
-
-boundaryField
-{
-    wall
-    {
-        type            kqRWallFunction;
-        value           $internalField;
-    }
-
-    #includeEtc "caseDicts/setConstraintTypes"
-}
-
+#includeFunc residuals(p_rgh, U, e)
 
 // ************************************************************************* //

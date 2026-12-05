@@ -1,16 +1,15 @@
 #!/bin/sh
-cd ${0%/*} || exit 1    # Run from this directory
+set -e
+cd "${0%/*}" || exit 1    # Run from this directory
 
 # Source tutorial run functions
-. $WM_PROJECT_DIR/bin/tools/RunFunctions
+. "$WM_PROJECT_DIR/bin/tools/RunFunctions"
 
 touch bernard.foam
 
 runApplication blockMesh
-# runApplication $(getApplication)
-runApplication foamRun
-
-#runApplication decomposePar
-#runParallel foamRun
+runApplication decomposePar
+runParallel foamRun
+runApplication reconstructPar -latestTime
 
 #------------------------------------------------------------------------------

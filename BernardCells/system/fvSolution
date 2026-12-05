@@ -58,8 +58,6 @@ PIMPLE
     nNonOrthogonalCorrectors 0;
     nCorrectors       1;
 
-    // The slip seams isolate the velocity compartments. Pressure on each
-    // compartment is defined up to a constant, with a reference in the first.
     pRefCell          0;
     pRefValue         0;
 }

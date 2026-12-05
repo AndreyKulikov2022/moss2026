@@ -8,26 +8,40 @@
 FoamFile
 {
     format      ascii;
-    class       volScalarField;
-    location    "0";
-    object      nut;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-dimensions      [turbulentViscosity];
+solver          fluid;
 
-internalField   uniform 0;
+startFrom       startTime;
 
-boundaryField
-{
-    wall
-    {
-        type            nutkWallFunction;
-        value           $internalField;
-    }
+startTime       0;
 
-    #includeEtc "caseDicts/setConstraintTypes"
-}
+stopAt          endTime;
 
+endTime         150000;
+
+deltaT          1;
+
+writeControl    runTime;
+
+writeInterval   100;
+
+purgeWrite      0;
+
+writeFormat     binary;
+
+writePrecision  12;
+
+writeCompression off;
+
+timeFormat      general;
+
+timePrecision   6;
+
+runTimeModifiable true;
 
 // ************************************************************************* //

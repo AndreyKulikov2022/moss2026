@@ -34,12 +34,6 @@ boundaryField
     }
 
     #includeEtc "caseDicts/setConstraintTypes"
-
-    flowSeams
-    {
-        patchType       cyclic;
-        type            slip;
-    }
 }
 
 // ************************************************************************* //

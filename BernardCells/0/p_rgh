@@ -38,13 +38,6 @@ boundaryField
     }
 
     #includeEtc "caseDicts/setConstraintTypes"
-
-    flowSeams
-    {
-        patchType       cyclic;
-        type            fixedFluxPressure;
-        value           $internalField;
-    }
 }
 
 // ************************************************************************* //
